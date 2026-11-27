@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="Odisha Job Seva - latest Odisha and central government job notifications, admit cards and results.">
+  <title>Odisha Job Seva | Latest Government Jobs</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="container header-row">
+    <a class="brand" href="index.html"><span class="brand-mark">OJS</span><span><b>Odisha Job Seva</b><small>Government Jobs & Career Updates</small></span></a>
+    <button class="menu-toggle" id="menuToggle" aria-label="Toggle menu">☰</button>
+    <nav id="mainNav"><a href="#latest">Latest Jobs</a><a href="#categories">Categories</a><a href="#updates">Admit Card / Results</a><a class="admin-link" href="admin.html">Admin Login</a></nav>
+  </div>
+</header>
+<main>
+  <section class="hero"><div class="container hero-inner"><div><span class="eyebrow">YOUR CAREER. YOUR FUTURE.</span><h1>Find the latest <em>government jobs</em> in Odisha</h1><p>Recruitment notifications, eligibility, important dates and official application links in one place.</p><a class="btn btn-primary" href="#latest">Explore Latest Jobs</a></div><div class="hero-card"><div class="hero-card-top">JOB UPDATES</div><div class="hero-stat"><strong id="heroJobCount">—</strong><span>Published opportunities</span></div><div class="hero-note">Check the official notification before applying.</div></div></div></section>
+  <section class="container search-panel"><div class="search-wrap"><span>⌕</span><input id="searchInput" placeholder="Search by job title, department or qualification..."><button class="btn btn-dark" id="searchBtn">Search</button></div><div class="filter-row"><select id="categoryFilter"><option value="">All categories</option><option>Odisha Government</option><option>Central Government</option><option>Railway</option><option>Banking</option><option>Police & Defence</option><option>Teaching</option><option>Other</option></select><select id="typeFilter"><option value="">All updates</option><option value="job">Latest Jobs</option><option value="admit_card">Admit Cards</option><option value="result">Results</option><option value="answer_key">Answer Keys</option></select></div></section>
+  <section class="container section" id="latest"><div class="section-heading"><div><span class="eyebrow">STAY UPDATED</span><h2>Latest Notifications</h2></div><span class="muted" id="resultCount">Loading…</span></div><div id="jobList" class="job-grid"><div class="empty-state">Loading published notifications…</div></div></section>
+  <section class="container section" id="categories"><div class="section-heading"><div><span class="eyebrow">BROWSE OPPORTUNITIES</span><h2>Explore by Category</h2></div></div><div class="category-grid"><button data-cat="Odisha Government">Odisha Government <b>→</b></button><button data-cat="Central Government">Central Government <b>→</b></button><button data-cat="Railway">Railway Jobs <b>→</b></button><button data-cat="Banking">Banking Jobs <b>→</b></button><button data-cat="Police & Defence">Police & Defence <b>→</b></button><button data-cat="Teaching">Teaching Jobs <b>→</b></button></div></section>
+  <section class="updates-band" id="updates"><div class="container updates-inner"><div><span class="eyebrow">MORE CAREER UPDATES</span><h2>Admit Cards, Results & Answer Keys</h2><p>Use the filter above to find related updates.</p></div><a class="btn btn-outline" href="#latest" id="updatesFilter">View Updates</a></div></section>
+  <section class="container disclaimer"><b>Important:</b> Odisha Job Seva is an informational portal and is not a government website. Always verify eligibility, dates, fees and instructions on the official recruitment website before applying.</section>
+</main>
+<footer><div class="container footer-row"><span>© <span id="year"></span> Odisha Job Seva</span><span>Independent job information portal · <a href="admin.html">Admin</a></span></div></footer>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="config.js"></script><script src="app.js"></script>
+</body></html>
