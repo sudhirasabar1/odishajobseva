@@ -1,16 +1,20 @@
-const configured=()=>window.SUPABASE_URL?.startsWith("https://")&&!window.SUPABASE_URL.includes("YOUR_")&&window.SUPABASE_ANON_KEY&&!window.SUPABASE_ANON_KEY.includes("YOUR_");
-const db=configured()?window.supabase.createClient(window.SUPABASE_URL,window.SUPABASE_ANON_KEY):null;
-const $=id=>document.getElementById(id);let currentUser=null;
-const esc=v=>String(v||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-function msg(id,text,bad=false){$(id).textContent=text;$(id).className="message "+(bad?"error":"success");}
-function formData(){return {title:$("title").value.trim(),category:$("category").value,type:$("type").value,department:$("department").value.trim(),qualification:$("qualification").value.trim(),vacancies:$("vacancies").value.trim(),last_date:$("lastDate").value||null,description:$("description").value.trim(),details:$("details").value.trim(),notification_url:$("notificationUrl").value.trim()||null,apply_url:$("applyUrl").value.trim()||null};}
-function clearForm(){$("jobForm").reset();$("jobId").value="";$("formTitle").textContent="Add a notification";}
-async function showDashboard(user){currentUser=user;$("loginPanel").hidden=true;$("dashboard").hidden=false;await loadRows();}
-async function checkSession(){if(!db){msg("loginMessage","Add Supabase project URL and key in config.js.",true);return;}const {data}=await db.auth.getSession();if(data.session)await showDashboard(data.session.user);}
-async function loadRows(){const {data,error}=await db.from("jobs").select("*").order("created_at",{ascending:false});if(error){$("adminRows").innerHTML=`<tr><td colspan="3">${esc(error.message)}</td></tr>`;return;}const rows=data||[];$("totalCount").textContent=rows.length;$("pendingCount").textContent=rows.filter(x=>x.status==="pending").length;$("publishedCount").textContent=rows.filter(x=>x.status==="published").length;$("adminRows").innerHTML=rows.length?rows.map(j=>`<tr><td><b>${esc(j.title)}</b><small>${esc(j.category)} · ${new Date(j.created_at).toLocaleDateString("en-IN")}</small></td><td><span class="status status-${esc(j.status)}">${esc(j.status)}</span></td><td class="actions">${j.status!=="published"?`<button class="mini-btn approve" data-action="publish" data-id="${j.id}">Approve</button>`:`<button class="mini-btn" data-action="pending" data-id="${j.id}">Unpublish</button>`}<button class="mini-btn" data-action="edit" data-id="${j.id}">Edit</button><button class="mini-btn danger" data-action="delete" data-id="${j.id}">Delete</button></td></tr>`).join(""):'<tr><td colspan="3">No notifications yet. Add your first notification.</td></tr>';}
-$("loginForm").addEventListener("submit",async e=>{e.preventDefault();if(!db)return;const {data,error}=await db.auth.signInWithPassword({email:$("email").value.trim(),password:$("password").value});if(error){msg("loginMessage",error.message,true);return;}await showDashboard(data.user);});
-$("logoutBtn").addEventListener("click",async()=>{await db.auth.signOut();$("dashboard").hidden=true;$("loginPanel").hidden=false;});
-$("jobForm").addEventListener("submit",async e=>{e.preventDefault();const id=$("jobId").value;const payload={...formData(),status:"pending",source:"manual",created_by:currentUser.id};let result=id?await db.from("jobs").update(payload).eq("id",id):await db.from("jobs").insert(payload);if(result.error){msg("formMessage",result.error.message,true);return;}msg("formMessage",id?"Updated and returned to pending approval.":"Saved as pending. Approve it in the list to publish.");clearForm();await loadRows();});
-$("resetBtn").addEventListener("click",clearForm);$("refreshBtn").addEventListener("click",loadRows);
-$("adminRows").addEventListener("click",async e=>{const b=e.target.closest("button[data-action]");if(!b)return;const id=b.dataset.id,action=b.dataset.action;if(action==="delete"){if(!confirm("Delete this notification permanently?"))return;const {error}=await db.from("jobs").delete().eq("id",id);if(error)alert(error.message);await loadRows();return;}if(action==="edit"){const {data,error}=await db.from("jobs").select("*").eq("id",id).single();if(error){alert(error.message);return;}const map={jobId:"id",title:"title",category:"category",type:"type",department:"department",qualification:"qualification",vacancies:"vacancies",lastDate:"last_date",description:"description",details:"details",notificationUrl:"notification_url",applyUrl:"apply_url"};Object.entries(map).forEach(([field,key])=>$(field).value=data[key]||"");$("formTitle").textContent="Edit notification";window.scrollTo({top:0,behavior:"smooth"});return;}const status=action==="publish"?"published":"pending";const {error}=await db.from("jobs").update({status}).eq("id",id);if(error)alert(error.message);await loadRows();});
-checkSession();
+$("loginForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+
+  if (!db) {
+    msg("loginMessage", "Supabase config missing", true);
+    return;
+  }
+
+  const { data, error } = await db.auth.signInWithPassword({
+    email: $("email").value.trim(),
+    password: $("password").value
+  });
+
+  if (error) {
+    msg("loginMessage", error.message, true);
+    return;
+  }
+
+  await showDashboard(data.user);
+});
